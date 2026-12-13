@@ -57,7 +57,7 @@ Create a file crawling configuration whose path is `gcs://<bucket>/<prefix>`. Th
 
 | Fess | Plugin |
 | --- | --- |
-| 15.9.x | 15.9.x |
+| 15.11.x | 15.11.x |
 
 ## How it plugs in
 
