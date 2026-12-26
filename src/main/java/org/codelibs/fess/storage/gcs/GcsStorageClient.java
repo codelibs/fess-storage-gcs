@@ -104,14 +104,15 @@ public class GcsStorageClient implements StorageClient {
             builder.setProjectId(projectId);
         }
 
-        if (StringUtil.isNotBlank(endpoint) && !isDefaultEndpoint(endpoint)) {
+        final boolean customEndpoint = StringUtil.isNotBlank(endpoint) && !isDefaultEndpoint(endpoint);
+        if (customEndpoint) {
             // For fake-gcs-server or custom endpoint
             builder.setHost(endpoint);
-            builder.setCredentials(NoCredentials.getInstance());
             if (logger.isDebugEnabled()) {
                 logger.debug("Using custom GCS endpoint: {}", endpoint);
             }
-        } else // Production: use credentials file or default credentials
+        }
+
         if (StringUtil.isNotBlank(credentialsPath)) {
             try (FileInputStream fis = new FileInputStream(credentialsPath)) {
                 final GoogleCredentials credentials = GoogleCredentials.fromStream(fis);
@@ -119,6 +120,8 @@ public class GcsStorageClient implements StorageClient {
             } catch (final IOException e) {
                 throw new StorageException("Failed to load GCS credentials from " + credentialsPath, e);
             }
+        } else if (customEndpoint) {
+            builder.setCredentials(NoCredentials.getInstance());
         }
         // If no credentials path, uses default credentials (GOOGLE_APPLICATION_CREDENTIALS env var)
 
@@ -264,7 +267,12 @@ public class GcsStorageClient implements StorageClient {
                 throw new StorageException("Object not found: " + objectName);
             }
             // GCS uses metadata instead of tags
-            blob.toBuilder().setMetadata(tags).build().update();
+            final Map<String, String> metadata = new HashMap<>(tags);
+            if (blob.getMetadata() != null) {
+                // An update merges metadata; null removes an entry
+                blob.getMetadata().keySet().forEach(name -> metadata.putIfAbsent(name, null));
+            }
+            blob.toBuilder().setMetadata(metadata).build().update();
         } catch (final StorageException e) {
             throw e;
         } catch (final Exception e) {
