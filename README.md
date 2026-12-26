@@ -43,10 +43,11 @@ in `system.properties`, where the admin general page saves them, then at a non-e
 | `storage.bucket` | the bucket name |
 | `storage.project.id` | the GCP project (optional) |
 | `storage.credentials.path` | path to a service account JSON file (optional) |
-| `storage.endpoint` | a custom endpoint, for a GCS emulator (optional) |
+| `storage.endpoint` | a custom endpoint, for a GCS-compatible server or emulator (optional) |
 
 Without `storage.credentials.path`, the client uses application default credentials, so
-`GOOGLE_APPLICATION_CREDENTIALS` works as usual.
+`GOOGLE_APPLICATION_CREDENTIALS` works as usual. With a custom `storage.endpoint`, it connects
+without credentials instead.
 
 ### Crawling a bucket
 
