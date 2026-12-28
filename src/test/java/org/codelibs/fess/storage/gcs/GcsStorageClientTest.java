@@ -17,6 +17,7 @@ package org.codelibs.fess.storage.gcs;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -53,11 +54,17 @@ import com.sun.net.httpserver.HttpServer;
 
 public class GcsStorageClientTest {
 
-    /** Uses the protected constructor, which builds no SDK client, so no network is touched. */
+    /** Uses the no-argument constructor, which builds no SDK client, so no network is touched. */
     private static final class TestableGcsStorageClient extends GcsStorageClient {
         TestableGcsStorageClient() {
             super();
         }
+    }
+
+    @Test
+    public void test_publicNoArgConstructor() throws Exception {
+        // LastaDi needs it; otherwise it calls the other constructor with nulls and warns each time
+        assertNotNull(GcsStorageClient.class.getConstructor());
     }
 
     @Test
