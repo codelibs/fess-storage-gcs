@@ -68,11 +68,12 @@ public class GcsStorageClient implements StorageClient {
     private String bucket;
 
     /**
-     * Constructor for subclasses that customize behavior without initializing the GCS client.
-     * Subclasses using this constructor must override any method that depends on
+     * Creates an unconfigured client, which is how LastaDi builds the prototype component.
+     * {@link #init()} reads the configuration and opens the connection. A subclass using this
+     * constructor without {@code init()} must override any method that depends on
      * {@code storage} or {@code bucket}.
      */
-    protected GcsStorageClient() {
+    public GcsStorageClient() {
         // configured by init(), or by a subclass that overrides everything using storage
     }
 
